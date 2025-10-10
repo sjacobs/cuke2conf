@@ -12,7 +12,7 @@ RUN python -m pip install --upgrade build && python -m build   # erzeugt dist/<p
 # ------------------------------
 # Stage 2: Runtime (schlank)
 # ------------------------------
-FROM python:3.12-slim
+FROM python:slim
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 ARG APP_USER=cuke
 ARG APP_UID=10001
