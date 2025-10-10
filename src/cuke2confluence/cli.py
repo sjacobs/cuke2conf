@@ -1,6 +1,7 @@
 import argparse, os, sys
 from .render import render_storage_xml
 from importlib.metadata import version, PackageNotFoundError
+import warnings
 
 def _ver():
     try:
@@ -32,18 +33,28 @@ def main():
             print("[cuke2conf] Für --publish benötigst du das Extra 'publish' (pip install cuke2confluence[publish])", file=sys.stderr)
             sys.exit(2)
         base = os.getenv("CONFLUENCE_BASE_URL")
-        user = os.getenv("CONFLUENCE_USER")
         token = os.getenv("CONFLUENCE_TOKEN")
-        if not all([base, user, token, args.space]):
-            print("[cuke2conf] Fehlende ENV/Parameter: CONFLUENCE_BASE_URL, CONFLUENCE_USER, CONFLUENCE_TOKEN, --space", file=sys.stderr)
+        headers={"X-Atlassian-Token": "no-check", "Authorization": f"Bearer {token}"}
+        verify_ssl = True
+        if os.environ.get("CUKE2CONF_INSECURE", "").lower() in ("1", "true", "yes"):
+            verify_ssl = False
+        if not all([base, token, args.space]):
+            print("[cuke2conf] Fehlende ENV/Parameter: CONFLUENCE_BASE_URL, CONFLUENCE_TOKEN, --space", file=sys.stderr)
             sys.exit(2)
 
-        # minimaler Publisher hier inline, bei Bedarf nach render.py auslagern
+        if not verify_ssl:
+            warnings.warn(
+                "⚠️ SSL certificate verification disabled via CUKE2CONF_INSECURE. "
+                "This should only be used in test environments!",
+                UserWarning
+            )
+
         import requests
         # Seite suchen
         r = requests.get(f"{base}/rest/api/content",
                          params={"title": args.title, "spaceKey": args.space, "expand":"version"},
-                         auth=(user, token))
+                         headers=headers,
+                         verify=verify_ssl)
         r.raise_for_status()
         results = r.json().get("results", [])
         if results:
@@ -66,7 +77,7 @@ def main():
                 "space": {"key": args.space},
                 "body": {"storage": {"value": xml, "representation": "storage"}}
             }
-            resp = requests.post(f"{base}/rest/api/content", json=payload, auth=(user, token))
+            resp = requests.post(f"{base}/rest/api/content", json=payload, headers=headers, verify=verify_ssl)
             resp.raise_for_status()
             page_id = resp.json()["id"]
             created = True
@@ -85,9 +96,9 @@ def main():
             # Upload
             up = requests.post(
                 f"{base}/rest/api/content/{page_id}/child/attachment",
-                headers={"X-Atlassian-Token": "no-check"},
+                headers=headers,
                 files=files_for_upload,
-                auth=(user, token),
+                verify=verify_ssl,
             )
             # Falls gleicher Name existiert, 409 -> dann 'update attachment' Endpoint
             if up.status_code == 409:
@@ -99,9 +110,9 @@ def main():
                     att_id = lst.json()["results"][0]["id"]
                     up = requests.post(
                         f"{base}/rest/api/content/{att_id}/data",
-                        headers={"X-Atlassian-Token": "no-check"},
-                        files=files,
-                        auth=(user, token)
+                        headers=headers,
+                        files=files_for_upload,
+                        verify=verify_ssl
                     )
             up.raise_for_status()
             uploaded += 1
