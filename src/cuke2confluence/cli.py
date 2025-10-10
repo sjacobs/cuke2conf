@@ -67,7 +67,7 @@ def main():
                 "version": {"number": next_version},
                 "body": {"storage": {"value": xml, "representation": "storage"}}
             }
-            resp = requests.put(f"{base}/rest/api/content/{page_id}", json=payload, auth=(user, token))
+            resp = requests.put(f"{base}/rest/api/content/{page_id}", json=payload, headers=headers, verify=verify_ssl)
             resp.raise_for_status()
             print(f"[cuke2conf] Seite aktualisiert: {page_id}")
         else:
@@ -105,7 +105,7 @@ def main():
                 # Attachment ID holen
                 lst = requests.get(f"{base}/rest/api/content/{page_id}/child/attachment",
                                    params={"filename": a["fname"]},
-                                   auth=(user, token))
+                                   headers=headers, verify=verify_ssl)
                 if lst.ok and lst.json().get("results"):
                     att_id = lst.json()["results"][0]["id"]
                     up = requests.post(

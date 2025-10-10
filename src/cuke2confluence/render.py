@@ -141,14 +141,17 @@ def parse_cucumber_json(path):
     features = []
     all_attachments = []
     totals = dict(features=0, scenarios=0, passed=0, failed=0, skipped=0, duration=0.0, steps=0)
+
     for feat in data:
         fname = feat.get("name") or "Unnamed Feature"
         ftags = [t.get("name","") for t in (feat.get("tags") or [])]
         elements = feat.get("elements") or []
         f_stats = dict(passed=0, failed=0, skipped=0, duration=0.0, scenarios=[])
+
         for el in elements:
             if el.get("type") not in ("scenario", "scenario_outline"):
                 continue
+
             sname = el.get("name") or "Unnamed Scenario"
             stags = [t.get("name","") for t in (el.get("tags") or [])]
             steps = el.get("steps") or []
@@ -156,6 +159,8 @@ def parse_cucumber_json(path):
             s_failed = False
             s_skipped = False
             step_models = []
+
+            # Normale Steps
             for st in steps:
                 atts = _collect_attachments(st, fname, sname)
                 stext = (st.get("keyword","") or "") + (st.get("name") or "")
@@ -176,20 +181,52 @@ def parse_cucumber_json(path):
                 })
                 for a in atts:
                     all_attachments.append(a)
+
+            # <<< NEW: Hooks (before/after) als pseudo-step einsammeln
+            for hook_key, hook_label in (("before", "Before hook"), ("after", "After hook")):
+                for hk in (el.get(hook_key) or []):
+                    atts = _collect_attachments(hk, fname, sname)
+                    # Optional: Hook-Ausgaben ins Step-Text hängen
+                    outputs = hk.get("output") or []
+                    text_extra = "\n".join(outputs) if outputs else ""
+                    res = hk.get("result") or {}
+                    status = (res.get("status") or "passed").lower()
+                    dur = normalize_duration_to_seconds(res.get("duration"))
+                    s_dur += dur
+                    totals["steps"] += 1
+                    if status == "failed": s_failed = True
+                    if status in ("skipped", "pending"): s_skipped = True
+                    step_models.append({
+                        "status": status,
+                        "text": f"{hook_label}" + (f"\n{text_extra}" if text_extra else ""),
+                        "duration": dur,
+                        "error": None,
+                        "attachments": atts,
+                    })
+                    for a in atts:
+                        all_attachments.append(a)
+
+            # Szenario-Status
             scen_status = "passed" if (not s_failed and not s_skipped) else ("failed" if s_failed else "skipped")
             if scen_status == "passed": f_stats["passed"] += 1
             elif scen_status == "failed": f_stats["failed"] += 1
             else: f_stats["skipped"] += 1
             f_stats["duration"] += s_dur
-            f_stats["scenarios"].append({"name": sname, "tags": stags, "status": scen_status, "duration": s_dur, "steps": step_models})
+            f_stats["scenarios"].append({
+                "name": sname, "tags": stags, "status": scen_status,
+                "duration": s_dur, "steps": step_models
+            })
+
         totals["features"] += 1
         totals["scenarios"] += f_stats["passed"] + f_stats["failed"] + f_stats["skipped"]
         totals["duration"] += f_stats["duration"]
         features.append({"name": fname, "tags": ftags, **f_stats})
+
     for f in features:
         totals["passed"] += f["passed"]
         totals["failed"] += f["failed"]
         totals["skipped"] += f["skipped"]
+
     return features, totals, all_attachments
 
 def build_env(templates_dir: str | None = None):

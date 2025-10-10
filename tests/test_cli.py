@@ -40,7 +40,7 @@ def test_cli_publish(monkeypatch, sample_json_path, templates_dir, tmp_path, cap
     # requests mocken
     calls = {"GET": [], "POST": [], "PUT": []}
 
-    def fake_get(url, params=None, auth=None):
+    def fake_get(url, params=None, headers=None, verify=None):
         calls["GET"].append((url, params))
         # Suche: keine Seite vorhanden
         if url.endswith("/rest/api/content"):
@@ -49,7 +49,7 @@ def test_cli_publish(monkeypatch, sample_json_path, templates_dir, tmp_path, cap
         if "/child/attachment" in url:
             return DummyResponse(200, {"results": []})
         return DummyResponse(200, {})
-    def fake_post(url, json=None, files=None, headers=None, auth=None):
+    def fake_post(url, json=None, files=None, headers=None, verify=None):
         calls["POST"].append((url, json, files))
         # Seite erstellen
         if url.endswith("/rest/api/content"):
@@ -58,7 +58,7 @@ def test_cli_publish(monkeypatch, sample_json_path, templates_dir, tmp_path, cap
         if "/child/attachment" in url:
             return DummyResponse(200, {"id": "att-1"})
         return DummyResponse(200, {})
-    def fake_put(url, json=None, auth=None):
+    def fake_put(url, json=None, headers=None, verify=None):
         calls["PUT"].append((url, json))
         return DummyResponse(200, {})
 
@@ -79,7 +79,6 @@ def test_cli_publish(monkeypatch, sample_json_path, templates_dir, tmp_path, cap
         "--parent", "111"
     ]
     monkeypatch.setenv("CONFLUENCE_BASE_URL", "https://example.atlassian.net/wiki")
-    monkeypatch.setenv("CONFLUENCE_USER", "u@example.com")
     monkeypatch.setenv("CONFLUENCE_TOKEN", "tok")
     monkeypatch.setattr("sys.argv", argv)
 
