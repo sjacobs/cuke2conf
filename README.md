@@ -5,7 +5,7 @@ cuke2conf turns Cucumber JSON test results into formatted Confluence pages. It s
 ## Get it
 
 - **Python package:** `pip install cuke2confluence[publish]`
-- **Docker image:** `docker pull sjacobs/cuke2confluence:latest`
+- **Docker image:** `docker pull lukian/cuke2confluence:latest`
 
 ## How to use
 Provide your Cucumber report in JSON format and a title to generate Confluence storage XML:
