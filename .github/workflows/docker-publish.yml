@@ -1,21 +1,56 @@
-name: Docker Publish
+name: CI & Docker Publish
 
 on:
   push:
-    branches: [ main ]         # push nach main -> :latest + :sha
-    tags: [ 'v*.*.*' ]         # git tag v1.2.3 -> :1.2.3 + :1.2 + :1 + :latest
-  workflow_dispatch:            # manueller Start
+    branches: [ main ]
+    tags: [ 'v*.*.*' ]
+  pull_request:
+  workflow_dispatch:
 
 env:
-  # Passe an: dein Docker Hub Repo im Format <username>/<repo>
-  IMAGE_NAME: ${{ vars.DOCKER_IMAGE_NAME || 'lukian/cuke2confluence' }}
-  # Pfad zu deinem Dockerfile (Root = Repo-Root)
+  IMAGE_NAME: ${{ vars.DOCKER_IMAGE_NAME }}
   DOCKERFILE: Dockerfile
   CONTEXT: .
 
 jobs:
-  build-and-push:
+  test:
+    name: Python Build & Test (tox)
     runs-on: ubuntu-latest
+
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install tox
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install tox
+
+      - name: Run tox (Tests + Build)
+        run: |
+          python -m tox -e py312
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: ./.tox/**/coverage.xml
+          if-no-files-found: ignore
+
+  docker:
+    name: Build & Push Docker image
+    runs-on: ubuntu-latest
+    needs: test   # <<< Erst testen, dann bauen/pushen!
 
     permissions:
       contents: read
@@ -25,14 +60,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Log-in bei Docker Hub
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Metadaten/Tags erzeugen
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@v5
@@ -45,13 +78,10 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
 
-      # Buildx + Cache (schneller)
-      - name: Set up Docker Buildx
+      - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
 
-      # Optional: mehr Architekturen
-      # platforms: linux/amd64,linux/arm64
-      - name: Build and push
+      - name: Build and push image
         uses: docker/build-push-action@v6
         with:
           context: ${{ env.CONTEXT }}
@@ -61,4 +91,4 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          # platforms: linux/amd64
+          platforms: linux/amd64
