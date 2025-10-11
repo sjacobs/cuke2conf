@@ -52,16 +52,19 @@ jobs:
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     runs-on: ubuntu-latest
     steps:
-      - name: Download artifacts
+      - name: Download dist artifact from build run
         uses: actions/download-artifact@v4
         with:
-          name: dist
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: dist*
+          merge-multiple: true
           path: dist/
-      - name: Get files
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: get files
         run: |
-          cp dist/pyproject.toml .
-          cp dist/LICENSE .
-          cp dist/README.md .
+          mv dist/pyproject.toml .
+          mv dist/LICENSE .
+          mv dist/README.md .
 
       # Fail-fast: Stelle sicher, dass Version in pyproject.toml mit Tag übereinstimmt (z.B. v0.1.0 → 0.1.0)
       - name: Ensure version matches tag
@@ -82,7 +85,9 @@ jobs:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
+          python -m pip install --upgrade pip
           python -m pip install --upgrade twine
+          python -m pip install --upgrade packaging
           python -m twine upload dist/*         
 
       # Optional: Installationsprobe von PyPI
