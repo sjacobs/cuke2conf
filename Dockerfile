@@ -1,18 +1,19 @@
 # ------------------------------
 # Stage 1: Build (Wheel bauen)
 # ------------------------------
-FROM python:slim AS build
+FROM python:alpine AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY pyproject.toml README.md LICENSE /app/
-COPY src/ /app/src/
-RUN python -m pip install --upgrade build && python -m build   # erzeugt dist/<paket>-<version>-py3-none-any.whl
+RUN apk --no-cache upgrade \
+    && apk --no-cache add ca-certificates tzdata build-base \
+    && update-ca-certificates
+
+COPY README.md LICENSE /app/
+COPY dist/* /app/dist/
 
 # ------------------------------
 # Stage 2: Runtime (schlank)
 # ------------------------------
-FROM python:slim
+FROM python:alpine
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 ARG APP_USER=cuke
 ARG APP_UID=10001

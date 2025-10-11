@@ -1,7 +1,6 @@
 .git
 __pycache__/
 *.pyc
-dist/
 .build/
 .venv/
 .env
