@@ -4,7 +4,7 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/lukian/cuke2confluence.svg)](https://hub.docker.com/r/lukian/cuke2confluence)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**cuke2conf** is a lightweight tool that converts [Cucumber JSON reports](https://cucumber.io/docs/cucumber/reporting/) into [Confluence](https://www.atlassian.com/software/confluence) pages — including feature summaries, scenario details, and embedded screenshots.
+**cuke2conf** is a lightweight tool that converts [Cucumber JSON reports](https://cucumber.io/docs/cucumber/reporting/) into [Confluence](https://www.atlassian.com/software/confluence) pages — including feature summaries, scenario details, and embedded screenshots/files.
 
 It’s designed for teams who want their automated **BDD test results** to show up in **Confluence automatically**, without copy-pasting or manual formatting.
 
