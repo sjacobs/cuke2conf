@@ -1,9 +1,6 @@
 name: docker-publish
 
 on:
-  workflow_run:
-    workflows: [ Build ]     # exact name vom Build-Workflow
-    types: [ completed ]
   workflow_dispatch:
     inputs:
       workflow_name:
