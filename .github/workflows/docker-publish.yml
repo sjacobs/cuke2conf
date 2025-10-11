@@ -1,9 +1,21 @@
-name: CI & Docker Publish
+name: docker-publish
 
 on:
   workflow_run:
     workflows: [ Build ]     # exact name vom Build-Workflow
     types: [ completed ]
+  workflow_dispatch:
+    inputs:
+      workflow_name:
+        description: "Name des Build-Workflows (name: oben im anderen Workflow)"
+        default: "Build"
+        required: true
+      branch:
+        description: "Bevorzugter Branch (leer = egal)"
+        required: false
+      tag:
+        description: "Bevorzugtes Tag (z.B. v1.2.3; leer = egal)"
+        required: false
 
 permissions:
   actions: read
@@ -22,28 +34,57 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: List artifacts of triggering run (debug)
+      - name: Resolve workflow id
+        id: wf
         uses: actions/github-script@v7
         with:
           script: |
-            const runId = ${{ github.event.workflow_run.id }};
-            const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+            const name = '${{ inputs.workflow_name }}';
+            const { data: wfs } = await github.rest.actions.listRepoWorkflows({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              run_id: runId,
               per_page: 100
             });
-            core.info(`Artifacts on run ${runId}:`);
-            for (const a of data.artifacts) {
-              core.info(`- ${a.name} (id=${a.id}, expired=${a.expired}, size=${a.size_in_bytes})`);
-            }
+            const wf = wfs.workflows.find(w => w.name === name);
+            if (!wf) core.setFailed(`Workflow '${name}' nicht gefunden.`);
+            core.setOutput('id', wf.id);
+
+      - name: Find latest successful run (by branch/tag if given)
+        id: run
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const workflow_id = Number('${{ steps.wf.outputs.id }}');
+            const branch = '${{ inputs.branch }}';
+            const tag = '${{ inputs.tag }}';
+            const isTag = tag && tag.length > 0;
+
+            // Runs werden paginiert – wir holen uns die jüngsten und filtern
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id,
+              per_page: 50
+            });
+
+            const targetRef = isTag ? `refs/tags/${tag}` : (branch ? `refs/heads/${branch}` : null);
+            const candidates = data.workflow_runs.filter(r =>
+              r.conclusion === 'success' &&
+              (!targetRef || r.head_branch === branch || r.head_commit?.ref === targetRef || r.ref === targetRef)
+            );
+
+            const run = candidates[0] || data.workflow_runs.find(r => r.conclusion === 'success');
+            if (!run) core.setFailed('Kein erfolgreicher Run gefunden.');
+            core.info(`Using run ${run.id} (ref=${run.ref}, branch=${run.head_branch})`);
+            core.setOutput('run_id', run.id);
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Download dist artifact from build run
         uses: actions/download-artifact@v4
         with:
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ steps.run.outputs.run_id }}
           pattern: dist*
           merge-multiple: true
           path: dist
