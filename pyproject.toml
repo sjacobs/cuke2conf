@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cuke2confluence"
-version = "1.0.7"
+version = "1.0.8"
 description = "Render Cucumber JSON to Confluence Storage Format (Jinja2 templates) and optional publish."
 readme = "README.md"
 license = "MIT"
