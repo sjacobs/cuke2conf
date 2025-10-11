@@ -1,10 +1,10 @@
 name: Build & Publish to (Test)PyPI
 
 on:
-  push:
-    branches: [ "main" ]          # → publish to TestPyPI
-    tags: [ "v*.*.*" ]                # → publish to PyPI when a tag like v0.1.0 is pushed
-  workflow_dispatch:              # optional manual trigger
+  workflow_run:
+    workflows: [ "Build" ]     # exact name vom Build-Workflow
+    types: [ completed ]
+    tags: [ 'v*.*.*' ]
 
 jobs:
 
