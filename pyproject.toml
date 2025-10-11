@@ -7,7 +7,7 @@ name = "cuke2confluence"
 version = "1.0.6"
 description = "Render Cucumber JSON to Confluence Storage Format (Jinja2 templates) and optional publish."
 readme = "README.md"
-license = { file = "LICENSE" }
+license-files = ["LICENSE"]
 authors = [{ name = "Steffen Jacobs", email = "kontakt@steffenjacobs.de" }]
 requires-python = ">=3.9"
 dependencies = [
@@ -34,6 +34,9 @@ include = [
 packages = ["src/cuke2confluence"]
 only-include = ["src/cuke2confluence"]
 artifacts = []
+
+[tool.setuptools]
+license-files = ["LICENSE"]
 
 
 [tool.hatch.build.targets.sdist]
