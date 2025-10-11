@@ -5,7 +5,6 @@ on:
     workflows: [ "Build" ]     # exact name vom Build-Workflow
     types: [ completed ]
     tags: [ 'v*.*.*' ]
-  workflow_dispatch:
 
 jobs:
 
