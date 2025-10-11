@@ -17,7 +17,6 @@ jobs:
         with:
           name: dist
           run-id: ${{ github.event.workflow_run.id }}
-          path: dist
       - name: Download pyproject.toml
         uses: actions/download-artifact@v4
         with:
