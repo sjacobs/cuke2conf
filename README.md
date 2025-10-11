@@ -36,7 +36,6 @@ cuke2conf \
 2️⃣ Publish directly to Confluence
 ```bash
 export CONFLUENCE_BASE_URL="https://your-domain.atlassian.net/wiki"
-export CONFLUENCE_USER="user@example.com"
 export CONFLUENCE_TOKEN="your_api_token"
 
 cuke2conf \
