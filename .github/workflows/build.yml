@@ -42,24 +42,11 @@ jobs:
           path: ./.tox/**/coverage.xml
           if-no-files-found: ignore
 
-      - name: Upload pyproject.toml
-        uses: actions/upload-artifact@v4
-        with:
-          name: pyproject.toml
-          path: pyproject.toml
-          if-no-files-found: error
-      - name: Upload README
-        uses: actions/upload-artifact@v4
-        with:
-          name: README.md
-          path: README.md
-          if-no-files-found: error
-      - name: Upload LICENSE
-        uses: actions/upload-artifact@v4
-        with:
-          name: LICENSE
-          path: LICENSE
-          if-no-files-found: error
+      - name: Provide License and Readme
+        run: |
+          cp README.md dist/
+          cp LICENSE dist/
+
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
         with:

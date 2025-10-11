@@ -13,18 +13,6 @@ jobs:
     if: github.ref_type == 'branch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Download LICENSE
-        uses: actions/download-artifact@v4
-        with:
-          name: LICENSE
-          run-id: ${{ github.event.workflow_run.id }}
-          path: LICENSE
-      - name: Download README
-        uses: actions/download-artifact@v4
-        with:
-          name: README.md
-          run-id: ${{ github.event.workflow_run.id }}
-          path: README.md
       - name: Download dist artifact from build run
         uses: actions/download-artifact@v4
         with:
@@ -64,6 +52,11 @@ jobs:
         with:
           name: dist
           path: dist/
+      - name: Get files
+        run: |
+          cp dist/pyproject.toml .
+          cp dist/LICENSE .
+          cp dist/README.md .
 
       # Fail-fast: Stelle sicher, dass Version in pyproject.toml mit Tag übereinstimmt (z.B. v0.1.0 → 0.1.0)
       - name: Ensure version matches tag

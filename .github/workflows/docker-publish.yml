@@ -25,18 +25,6 @@ jobs:
       packages: write
 
     steps:
-      - name: Download LICENSE
-        uses: actions/download-artifact@v4
-        with:
-          name: LICENSE
-          run-id: ${{ github.event.workflow_run.id }}
-          path: LICENSE
-      - name: Download README
-        uses: actions/download-artifact@v4
-        with:
-          name: README.md
-          run-id: ${{ github.event.workflow_run.id }}
-          path: README.md
       - name: Download dist artifact from build run
         uses: actions/download-artifact@v4
         with:

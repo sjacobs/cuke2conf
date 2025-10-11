@@ -7,7 +7,6 @@ RUN apk --no-cache upgrade \
     && apk --no-cache add ca-certificates tzdata build-base \
     && update-ca-certificates
 
-COPY README.md LICENSE /app/
 COPY dist/* /app/dist/
 
 # ------------------------------
