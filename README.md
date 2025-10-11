@@ -61,7 +61,6 @@ Or publish directly:
 ```bash
 docker run --rm \
   -e CONFLUENCE_BASE_URL="https://your-domain.atlassian.net/wiki" \
-  -e CONFLUENCE_USER="user@example.com" \
   -e CONFLUENCE_TOKEN="your_api_token" \
   -v "$PWD:/work" \
   <your-user>/cuke2confluence:latest \
