@@ -22,6 +22,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: List artifacts of triggering run (debug)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runId = ${{ github.event.workflow_run.id }};
+            const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId,
+              per_page: 100
+            });
+            core.info(`Artifacts on run ${runId}:`);
+            for (const a of data.artifacts) {
+              core.info(`- ${a.name} (id=${a.id}, expired=${a.expired}, size=${a.size_in_bytes})`);
+            }
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download dist artifact from build run
         uses: actions/download-artifact@v4
         with:
