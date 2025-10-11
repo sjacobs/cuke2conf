@@ -7,12 +7,13 @@ name = "cuke2confluence"
 version = "1.0.4"
 description = "Render Cucumber JSON to Confluence Storage Format (Jinja2 templates) and optional publish."
 readme = "README.md"
-license = { text = "MIT" }
-authors = [{ name = "Dein Name", email = "you@example.com" }]
+license = { file = "LICENSE" }
+authors = [{ name = "Steffen Jacobs", email = "kontakt@steffenjacobs.de" }]
 requires-python = ">=3.9"
 dependencies = [
     "jinja2>=3.1,<4"
 ]
+keywords = ["cucumber", "confluence", "bdd", "reports"]
 
 [project.optional-dependencies]
 publish = ["requests>=2.31,<3"]
@@ -34,6 +35,10 @@ packages = ["src/cuke2confluence"]
 only-include = ["src/cuke2confluence"]
 artifacts = []
 
-# Falls du Source-Dist möchtest:
+
 [tool.hatch.build.targets.sdist]
 include = ["src", "README.md", "LICENSE", "pyproject.toml"]
+
+[project.urls]
+"Homepage" = "https://github.com/sjacobs/cuke2conf"
+"Bug Tracker" = "https://github.com/sjacobs/cuke2conf/issues"
