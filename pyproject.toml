@@ -7,6 +7,7 @@ name = "cuke2confluence"
 version = "1.0.6"
 description = "Render Cucumber JSON to Confluence Storage Format (Jinja2 templates) and optional publish."
 readme = "README.md"
+license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Steffen Jacobs", email = "kontakt@steffenjacobs.de" }]
 requires-python = ">=3.9"
