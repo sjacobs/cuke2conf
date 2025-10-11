@@ -22,7 +22,6 @@ permissions:
 jobs:
   publish-testpypi:
     name: Publish to TestPyPI (on push to main)
-    if: github.ref_type == 'branch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Resolve workflow id
