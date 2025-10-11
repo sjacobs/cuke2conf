@@ -1,5 +1,6 @@
 # 🥒➡📄 cuke2conf — Publish Cucumber Reports to Confluence
 
+[![Build](https://github.com/sjacobs/cuke2conf/actions/workflows/build.yml/badge.svg)](https://github.com/sjacobs/cuke2conf/actions/workflows/build.yml)
 [![PyPI](https://img.shields.io/pypi/v/cuke2confluence.svg)](https://pypi.org/project/cuke2confluence/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/lukian/cuke2confluence.svg)](https://hub.docker.com/r/lukian/cuke2confluence)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
