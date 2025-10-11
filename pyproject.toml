@@ -36,10 +36,6 @@ packages = ["src/cuke2confluence"]
 only-include = ["src/cuke2confluence"]
 artifacts = []
 
-[tool.setuptools]
-license-files = ["LICENSE"]
-
-
 [tool.hatch.build.targets.sdist]
 include = ["src", "README.md", "LICENSE", "pyproject.toml"]
 
