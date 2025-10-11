@@ -2,7 +2,7 @@ name: Build & Publish to (Test)PyPI
 
 on:
   workflow_run:
-    workflows: [ "build" ]     # exact name vom Build-Workflow
+    workflows: [ "Build" ]     # exact name vom Build-Workflow
     types: [ completed ]
     tags: [ 'v*.*.*' ]
 
