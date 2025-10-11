@@ -5,8 +5,12 @@ on:
     workflows: [ Build ]     # exact name vom Build-Workflow
     types: [ completed ]
 
-jobs:
+permissions:
+  actions: read
+  contents: read
+  packages: write
 
+jobs:
   publish-testpypi:
     name: Publish to TestPyPI (on push to main)
     if: github.ref_type == 'branch' && github.ref == 'refs/heads/main'
@@ -17,6 +21,7 @@ jobs:
         with:
           name: dist
           run-id: ${{ github.event.workflow_run.id }}
+          path: dist/
       - name: Download pyproject.toml
         uses: actions/download-artifact@v4
         with:
