@@ -46,6 +46,7 @@ jobs:
         run: |
           cp README.md dist/
           cp LICENSE dist/
+          cp pyproject.toml dist/
 
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
