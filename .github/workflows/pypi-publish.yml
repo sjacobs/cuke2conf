@@ -56,7 +56,6 @@ jobs:
 
   publish-pypi:
     name: Publish to PyPI (on tag v*)
-    needs: build
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     runs-on: ubuntu-latest
     steps:
