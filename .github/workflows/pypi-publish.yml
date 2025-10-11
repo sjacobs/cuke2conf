@@ -111,4 +111,4 @@ jobs:
         run: |
           python -m venv venv && source venv/bin/activate
           python -m pip install --upgrade pip
-          python -m pip install cuke2confluence
+          python -m pip install cuke2confluence[publish]
